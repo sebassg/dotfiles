@@ -1,0 +1,291 @@
+/* ════════════════════════════════════════
+   WAYBAR — Hyprland | Catppuccin Mocha
+   ════════════════════════════════════════ */
+
+/* ── Paleta ── */
+@define-color base   #1e1e2e;
+@define-color mantle #181825;
+@define-color crust  #11111b;
+@define-color surface0 #313244;
+@define-color surface1 #45475a;
+@define-color surface2 #585b70;
+@define-color overlay0 #6c7086;
+@define-color overlay1 #7f849c;
+@define-color overlay2 #9399b2;
+@define-color text    #cdd6f4;
+@define-color subtext0 #a6adc8;
+@define-color subtext1 #bac2de;
+@define-color rosewater #f5e0dc;
+@define-color flamingo  #f2cdcd;
+@define-color pink      #f5c2e7;
+@define-color mauve     #cba6f7;
+@define-color red       #f38ba8;
+@define-color maroon    #eba0ac;
+@define-color peach     #fab387;
+@define-color yellow    #f9e2af;
+@define-color green     #a6e3a1;
+@define-color teal      #94e2d5;
+@define-color sky       #89dceb;
+@define-color sapphire  #74c7ec;
+@define-color blue      #89b4fa;
+@define-color lavender  #b4befe;
+
+/* ── Barra principal ── */
+* {
+    font-family: "JetBrainsMono Nerd Font", "Noto Sans", sans-serif;
+    font-size: 13px;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+    margin: 0px;
+}
+
+window#waybar {
+    background-color: alpha(@base, 0.90);
+    border-bottom: 2px solid alpha(@surface0, 0.6);
+    color: @text;
+    transition-property: background-color;
+    transition-duration: 0.3s;
+    border-radius: 12px;
+    margin: 0px;
+}
+
+window#waybar.hidden {
+    opacity: 0.1;
+}
+
+/* ── Tooltip global ── */
+tooltip {
+    background: @mantle;
+    border: 1px solid @surface1;
+    border-radius: 10px;
+    color: @text;
+    padding: 6px 10px;
+}
+
+tooltip label {
+    color: @text;
+}
+
+/* ── Módulos base ── */
+.modules-left,
+.modules-center,
+.modules-right {
+    padding: 0 4px;
+}
+
+#workspaces,
+#window,
+#clock,
+#cpu,
+#memory,
+#temperature,
+#custom-gpu-usage,
+#custom-gpu-temp,
+#pulseaudio,
+#bluetooth,
+#network,
+#tray {
+    padding: 4px 10px;
+    margin: 4px 2px;
+    border-radius: 10px;
+    background: alpha(@surface0, 0.6);
+    color: @text;
+    transition: all 0.2s ease;
+}
+
+/* ── Hover global ── */
+#cpu:hover,
+#memory:hover,
+#temperature:hover,
+#custom-gpu-usage:hover,
+#custom-gpu-temp:hover,
+#pulseaudio:hover,
+#bluetooth:hover,
+#network:hover {
+    background: alpha(@surface1, 0.8);
+    color: @lavender;
+}
+
+/* ── Workspaces ── */
+#workspaces {
+    padding: 0 4px;
+    background: transparent;
+}
+
+#workspaces button {
+    padding: 2px 8px;
+    margin: 2px;
+    border-radius: 8px;
+    color: @overlay1;
+    background: alpha(@surface0, 0.5);
+    transition: all 0.2s ease;
+    min-width: 20px;
+}
+
+#workspaces button:hover {
+    background: alpha(@surface1, 0.9);
+    color: @text;
+    box-shadow: none;
+}
+
+#workspaces button.active {
+    background: @mauve;
+    color: @base;
+    font-weight: bold;
+}
+
+#workspaces button.urgent {
+    background: @red;
+    color: @base;
+}
+
+#workspaces button.special {
+    background: alpha(@surface2, 0.6);
+    color: @peach;
+}
+
+/* ── Ventana activa ── */
+#window {
+    color: @subtext1;
+    background: transparent;
+    font-style: italic;
+}
+
+/* ── Reloj ── */
+#clock {
+    font-size: 14px;
+    font-weight: bold;
+    color: @lavender;
+    background: alpha(@surface0, 0.7);
+    padding: 4px 16px;
+}
+
+/* ── CPU ── */
+#cpu {
+    color: @text;
+}
+
+#cpu.warning {
+    color: @yellow;
+}
+
+#cpu.critical {
+    color: @red;
+    animation: blink 1s linear infinite;
+}
+
+/* ── RAM ── */
+#memory {
+    color: @text;
+}
+
+#memory.warning {
+    color: @yellow;
+}
+
+#memory.critical {
+    color: @red;
+    animation: blink 1s linear infinite;
+}
+
+/* ── Temperatura ── */
+#temperature {
+    color: @text;
+}
+
+#temperature.critical {
+    color: @red;
+    background: alpha(@red, 0.15);
+    animation: blink 1s linear infinite;
+}
+
+/* ── GPU uso ── */
+#custom-gpu-usage {
+    color: @peach;
+}
+
+/* ── GPU temp ── */
+#custom-gpu-temp {
+    color: @maroon;
+}
+
+/* ── Audio ── */
+#pulseaudio {
+    color: @text;
+}
+
+#pulseaudio.muted {
+    color: @overlay0;
+}
+
+#pulseaudio.bluetooth {
+    color: @blue;
+}
+
+/* ── Bluetooth ── */
+#bluetooth {
+    color: @text;
+}
+
+#bluetooth.disabled,
+#bluetooth.off {
+    color: @overlay0;
+}
+
+#bluetooth.connected {
+    color: @blue;
+}
+
+/* ── Red / Network ── */
+#network {
+    color: @green;
+}
+
+#network.disconnected,
+#network.disabled {
+    color: @text;
+}
+
+#network.linked {
+    color: @yellow;
+}
+
+/* ── Tray ── */
+#tray {
+    background: transparent;
+    padding: 4px 6px;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: alpha(@red, 0.2);
+    border-radius: 8px;
+}
+
+/* ── Animaciones ── */
+@keyframes blink {
+    to {
+        color: @base;
+        background-color: @red;
+    }
+}
+
+/* ── Separadores ── */
+label:focus {
+    background-color: @base;
+}
+
+/* ── Scrollbar ── */
+slider {
+    min-height: 0px;
+    min-width: 0px;
+    opacity: 0;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}

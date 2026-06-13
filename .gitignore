@@ -1,0 +1,12 @@
+# Sensibles
+.config/git/credentials
+.config/git/credential*
+*.secret
+*.token
+
+# Fish runtime state
+fish_variables
+
+# OS
+.DS_Store
+Thumbs.db

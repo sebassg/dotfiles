@@ -1,0 +1,209 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 36,
+    "spacing": 4,
+    "margin-top": 0,
+    "margin-left": 0,
+    "margin-right": 0,
+    "modules-left": [
+        "hyprland/workspaces",
+        "hyprland/window"	
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+	"tray",
+        "cpu",
+        "memory",
+        "temperature",
+        "custom/gpu-usage",
+        "custom/gpu-temp",
+        "pulseaudio",
+        "bluetooth",
+        "network"
+    ],
+
+    // ──────────────── WORKSPACES ────────────────
+    "hyprland/workspaces": {
+        "format": "{icon}",
+        "on-click": "activate",
+        "format-icons": {
+            "1": "󰲡",
+            "2": "󰲣",
+            "3": "󰲥",
+            "4": "󰲧",
+            "5": "󰲩",
+            "6": "󰲫",
+            "7": "󰲭",
+            "8": "󰲯",
+            "9": "󰲱",
+            "10": "󰿬",
+            "urgent": "󰗖",
+            "active": "󰮯",
+            "default": "󰊠"
+        },
+        "persistent-workspaces": {
+            "*": 5
+        },
+        "sort-by-number": true,
+        "on-scroll-up": "hyprctl dispatch workspace e+1",
+        "on-scroll-down": "hyprctl dispatch workspace e-1"
+    },
+
+    // ──────────────── VENTANA ACTIVA ────────────────
+    "hyprland/window": {
+        "max-length": 400,
+        "separate-outputs": true,
+        "format": " {title}",
+        "rewrite": {
+            "(.*) - Mozilla Firefox": "󰈹  $1",
+            "(.*) - Chromium": "  $1",
+            "(.*) - Brave": "  $1",
+            "nvim (.*)": "  $1",
+            "kitty": "  Terminal",
+            "thunar": "  Archivos"
+        }
+    },
+
+    // ──────────────── RELOJ Y FECHA ────────────────
+    "clock": {
+        "format": "󰥔  {:%H:%M}",
+        "format-alt": "󰃭  {:%A, %d %B %Y}",
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "on-scroll": 1,
+            "on-click-right": "mode",
+            "format": {
+                "months": "<span color='#cba6f7'><b>{}</b></span>",
+                "days": "<span color='#cdd6f4'>{}</span>",
+                "weeks": "<span color='#89b4fa'><b>W{}</b></span>",
+                "weekdays": "<span color='#a6e3a1'><b>{}</b></span>",
+                "today": "<span color='#f38ba8'><b><u>{}</u></b></span>"
+            }
+        },
+        "actions": {
+            "on-click-right": "mode",
+            "on-click-forward": "tz_up",
+            "on-click-backward": "tz_down",
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down"
+        }
+    },
+
+    // ──────────────── CPU ────────────────
+    "cpu": {
+        "format": "󰻠  {usage}%",
+        "interval": 1,
+        "tooltip": true,
+        "tooltip-format": "CPU: {usage}%\nFrequencia: {avg_frequency} GHz",
+        "on-click": "kitty --title=btop btop"
+    },
+
+    // ──────────────── RAM ────────────────
+    "memory": {
+        "format": "󰍛  {percentage}%",
+        "format-alt": "󰍛  {used:0.1f}G/{total:0.1f}G",
+        "interval": 3,
+        "tooltip": true,
+        "tooltip-format": "RAM: {used:0.1f}G usada de {total:0.1f}G\nSwap: {swapUsed:0.1f}G/{swapTotal:0.1f}G",
+        "on-click": "kitty --title=btop btop"
+    },
+
+    // ──────────────── TEMPERATURA CPU ────────────────
+    "temperature": {
+        "thermal-zone": 0,
+        "hwmon-path-abs": "/sys/class/hwmon",
+        "input-filename": "temp1_input",
+        "critical-threshold": 80,
+        "format": "{icon}  {temperatureC}°C",
+        "format-critical": "󰸁  {temperatureC}°C",
+        "format-icons": ["󱃃", "󰔏", "󱃂", "󰸁"],
+        "tooltip": true,
+        "tooltip-format": "Temp CPU: {temperatureC}°C"
+    },
+
+    // ──────────────── GPU USAGE (custom script) ────────────────
+    "custom/gpu-usage": {
+        "exec": "$HOME/.config/waybar/scripts/gpu-usage.sh",
+        "interval": 3,
+        "format": "󰾲  {}",
+        "tooltip": true,
+        "return-type": "json",
+        "on-click": "kitty --title=nvtop nvtop"
+    },
+
+    // ──────────────── GPU TEMP (custom script) ────────────────
+    "custom/gpu-temp": {
+        "exec": "$HOME/.config/waybar/scripts/gpu-temp.sh",
+        "interval": 3,
+        "format": "󰕣  {}",
+        "tooltip": true,
+        "return-type": "json"
+    },
+
+    // ──────────────── AUDIO / PULSEAUDIO ────────────────
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-bluetooth": "󰋋  {volume}%",
+        "format-bluetooth-muted": "󰂲  Muted",
+        "format-muted": "󰝟  Muted",
+        "format-source": "󰍬  {volume}%",
+        "format-source-muted": "󰍭  Muted",
+        "format-icons": {
+            "headphone": "󰋋",
+            "hands-free": "󰏳",
+            "headset": "󰋎",
+            "phone": "󰏲",
+            "portable": "󰏲",
+            "car": "󰄋",
+            "default": ["󰕿", "󰖀", "󰕾"]
+        },
+        "scroll-step": 2,
+        "on-click": "$HOME/.config/waybar/scripts/audio-popup.sh",
+        "on-click-right": "pavucontrol",
+        "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +2%",
+        "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -2%",
+        "tooltip": true,
+        "tooltip-format": "{desc}\nVolumen: {volume}%"
+    },
+
+    // ──────────────── BLUETOOTH ────────────────
+    "bluetooth": {
+        "format": "󰂯",
+        "format-disabled": "󰂲",
+        "format-off": "󰂲",
+        "format-connected": "󰂱",
+        "format-connected-battery": "󰂱",
+        "tooltip-format": "{controller_alias}\t{controller_address}\n\n{num_connections} connected",
+        "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{num_connections} connected\n\n{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
+        "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t{device_battery_percentage}%",
+        "on-click": "$HOME/.config/waybar/scripts/bluetooth-popup.sh",
+        "on-click-right": "blueman-manager"
+    },
+
+    // ──────────────── RED / NETWORK ────────────────
+    "network": {
+        "format-wifi": "󰤨 ",
+        "format-ethernet": "󰈀  Ethernet",
+        "format-linked": "󰈀  {ifname} (No IP)",
+        "format-disconnected": "󰤭  Sin conexión",
+        "format-alt": "{ifname}: {ipaddr}/{cidr}",
+        "tooltip-format": "{ifname} via {gwaddr} 󰣸",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)\n󰒢  {bandwidthUpBits}\n󰒣  {bandwidthDownBits}",
+        "tooltip-format-ethernet": "{ifname}\nIP: {ipaddr}",
+        "tooltip-format-disconnected": "Sin conexión",
+        "interval": 5,
+        "on-click": "$HOME/.config/waybar/scripts/network-popup.sh",
+        "on-click-right": "nm-connection-editor"
+    },
+
+    // ──────────────── TRAY ────────────────
+    "tray": {
+        "icon-size": 16,
+        "spacing": 8
+    }
+}
