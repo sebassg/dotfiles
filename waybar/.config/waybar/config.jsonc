@@ -117,10 +117,32 @@
 
     // ──────────────── TEMPERATURA CPU ────────────────
     "temperature": {
-        "thermal-zone": 0,
-        "hwmon-path-abs": "/sys/class/hwmon",
-        "input-filename": "temp1_input",
-        "critical-threshold": 80,
+        // Sensor Tctl de k10temp: es el que muestra la placa/BIOS como "CPU".
+        // Antes apuntaba a /sys/class/hwmon (el directorio padre, no un
+        // dispositivo) y ademas declaraba thermal-zone, que entra en conflicto:
+        // acababa leyendo otro sensor y marcaba ~10 grados de menos que la placa.
+        //
+        // La ruta PCI 0000:00:18.3 es estable entre arranques; el numero de
+        // hwmonN NO lo es, por eso no se pone aqui: hwmon-path-abs apunta al
+        // directorio hwmon/ del dispositivo y waybar resuelve el hwmonN solo.
+        //
+        // temp1_input = Tctl (control, lo que ve la placa)
+        // temp3_input = Tccd1 / temp4_input = Tccd2 (dies, leen mas bajo)
+        // Se usa hwmon-path (ruta completa al fichero) en vez de
+        // hwmon-path-abs + input-filename: es explicito y no depende de como
+        // waybar resuelva internamente el numero de hwmonN.
+        // Acepta un array y usa la primera ruta valida, asi que se listan
+        // varios numeros por si cambia el orden de carga de modulos al arrancar.
+        "hwmon-path": [
+            "/sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon1/temp1_input",
+            "/sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon0/temp1_input",
+            "/sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon2/temp1_input",
+            "/sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon3/temp1_input",
+            "/sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon4/temp1_input",
+            "/sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon5/temp1_input",
+            "/sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon6/temp1_input"
+        ],
+        "critical-threshold": 85,
         "format": "{icon}  {temperatureC}°C",
         "format-critical": "󰸁  {temperatureC}°C",
         "format-icons": ["󱃃", "󰔏", "󱃂", "󰸁"],
