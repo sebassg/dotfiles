@@ -39,10 +39,11 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "ghostty"
 local fileManager = "nautilus --new-window"
--- walker ya corre como --gapplication-service (ver autostart), asi que invocarlo
--- por nombre reusa esa instancia. Hablar al socket con `nc` era fragil: si la
--- ruta del socket cambia o el servicio no ha arrancado aun, el bind no hace nada.
-local menu        = "walker"
+-- NO cambiar esto por `walker` a secas: es mas lento. Hablarle al socket escribe
+-- bytes directos al servicio que ya corre (ver autostart). Invocar `walker` lanza
+-- un proceso nuevo que hace exec, inicializa GTK y habla por DBus con ese mismo
+-- servicio antes de que aparezca nada. La latencia extra se nota al abrirlo.
+local menu        = "nc -U /run/user/1000/walker/walker.sock"
 local audio       = "~/.config/rofi/scripts/audio.sh"
 local lock        = "~/.local/share/quickshell-lockscreen/lock.sh"
 local wallpaper   = "~/Imágenes/fondos/wallsn.png"
