@@ -207,7 +207,9 @@
     // ──────────────── NOTIFICACIONES (swaync) ────────────────
     "custom/swaync": {
         "tooltip": true,
-        "format": "{icon} {}",
+        // Solo el icono: waybar ya no permite mezclar {icon} con {}, y un
+        // contador siempre visible ("0") seria ruido. El numero va en el tooltip.
+        "format": "{icon}",
         "format-icons": {
             "notification": "󰂚",
             "none": "󰂜",

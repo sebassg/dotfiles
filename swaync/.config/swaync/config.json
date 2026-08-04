@@ -53,6 +53,9 @@
     "mpris": {
       "image-size": 90,
       "image-radius": 10
+    },
+    "notifications": {
+      "vexpand": true
     }
   }
 }

@@ -55,11 +55,6 @@ local wallpaper   = "~/Imágenes/fondos/wallsn.png"
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 
 hl.on("hyprland.start", function ()
-    -- Agente de autenticacion polkit. Sin esto, cualquier app grafica que pida
-    -- privilegios (montar discos, pkexec, paneles de sistema) falla en silencio.
-    -- hyprpolkitagent es el oficial del proyecto (Qt6), integra con el tema qt6ct.
-    hl.exec_cmd("systemctl --user start hyprpolkitagent")
-
     hl.exec_cmd("walker --gapplication-service")
     hl.exec_cmd("waybar")
     hl.exec_cmd("swayosd-server")
@@ -78,8 +73,10 @@ hl.on("hyprland.start", function ()
     -- Apagado de pantalla y bloqueo por inactividad (ver hypridle.conf).
     hl.exec_cmd("hypridle")
 
-    -- NOTA: `elephant` NO va aqui. Ya lo levanta elephant.service (systemd user);
-    -- lanzarlo tambien desde aqui dejaba dos procesos corriendo a la vez.
+    -- NOTA: aqui NO van ni `elephant` ni el agente polkit ni `swaync`. Los tres
+    -- los gestiona systemd como servicios de usuario enganchados a
+    -- graphical-session.target, asi que arrancan solos con la sesion. Lanzarlos
+    -- tambien desde aqui es lo que dejaba dos `elephant` corriendo a la vez.
 end)
 
 
