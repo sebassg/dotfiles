@@ -1,0 +1,174 @@
+/* swaync — Tokyo Night.
+ * Mismos valores que waybar/style.css y que hyprland.lua, para que las
+ * notificaciones no desentonen con la barra ni con los bordes de ventana. */
+
+@define-color base     #1a1b26;
+@define-color mantle   #16161e;
+@define-color surface0 #24283b;
+@define-color surface1 #414868;
+@define-color overlay1 #737aa2;
+@define-color text     #c0caf5;
+@define-color subtext0 #a9b1d6;
+@define-color blue     #7aa2f7;
+@define-color mauve    #9d7cd8;
+@define-color red      #f7768e;
+@define-color yellow   #e0af68;
+@define-color green    #9ece6a;
+
+* {
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 14px;
+}
+
+/* ── Notificación flotante ── */
+.notification-row {
+    outline: none;
+    background: transparent;
+}
+
+.notification {
+    border-radius: 10px;
+    margin: 6px 8px;
+    padding: 0;
+    background: alpha(@base, 0.96);
+    border: 2px solid @surface1;
+}
+
+.notification.critical {
+    border-color: @red;
+}
+
+.notification.low {
+    border-color: @surface0;
+}
+
+.notification-content {
+    padding: 10px;
+    background: transparent;
+}
+
+.summary {
+    color: @text;
+    font-weight: bold;
+}
+
+.time {
+    color: @overlay1;
+    font-size: 12px;
+}
+
+.body {
+    color: @subtext0;
+}
+
+.notification-default-action:hover,
+.notification-action:hover {
+    background: @surface0;
+}
+
+.close-button {
+    background: transparent;
+    color: @overlay1;
+    border-radius: 8px;
+    margin: 6px;
+    padding: 2px;
+}
+
+.close-button:hover {
+    background: alpha(@red, 0.25);
+    color: @text;
+}
+
+/* Botones de acción bajo la notificación */
+.notification-action {
+    border-radius: 8px;
+    margin: 4px;
+    background: @surface0;
+    color: @text;
+    border: 1px solid @surface1;
+}
+
+/* ── Centro de control ── */
+.control-center {
+    background: alpha(@base, 0.97);
+    border: 2px solid @surface1;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+.control-center-list {
+    background: transparent;
+}
+
+.control-center .notification {
+    margin: 4px 0;
+}
+
+/* Título + botón de limpiar */
+.widget-title {
+    color: @text;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 6px 4px 10px 4px;
+}
+
+.widget-title > button {
+    background: @surface0;
+    color: @text;
+    border: 1px solid @surface1;
+    border-radius: 8px;
+    padding: 4px 12px;
+}
+
+.widget-title > button:hover {
+    background: alpha(@red, 0.25);
+}
+
+/* No molestar */
+.widget-dnd {
+    color: @text;
+    margin: 4px;
+}
+
+.widget-dnd > switch {
+    background: @surface0;
+    border-radius: 12px;
+    border: 1px solid @surface1;
+}
+
+.widget-dnd > switch:checked {
+    background: @mauve;
+}
+
+.widget-dnd > switch slider {
+    background: @text;
+    border-radius: 10px;
+}
+
+/* Reproductor */
+.widget-mpris {
+    background: @surface0;
+    border-radius: 10px;
+    padding: 8px;
+    margin: 4px 0;
+}
+
+.widget-mpris-title {
+    color: @text;
+    font-weight: bold;
+}
+
+.widget-mpris-subtitle {
+    color: @subtext0;
+    font-size: 12px;
+}
+
+.widget-mpris > box > button:hover {
+    background: @surface1;
+    border-radius: 8px;
+}
+
+/* Estado vacío */
+.control-center .notification-row:only-child .summary {
+    color: @overlay1;
+}

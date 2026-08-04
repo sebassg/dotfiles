@@ -10,3 +10,8 @@ fish_variables
 # OS
 .DS_Store
 Thumbs.db
+
+# Copias de seguridad manuales: el versionado lo hace git, no ficheros .bak
+*.bak
+*.bak-*
+*.bak.*

@@ -82,6 +82,8 @@ tooltip label {
 #temperature,
 #custom-gpu-usage,
 #custom-gpu-temp,
+#custom-swaync,
+#idle_inhibitor,
 #pulseaudio,
 #bluetooth,
 #network,
@@ -100,6 +102,8 @@ tooltip label {
 #temperature:hover,
 #custom-gpu-usage:hover,
 #custom-gpu-temp:hover,
+#custom-swaync:hover,
+#idle_inhibitor:hover,
 #pulseaudio:hover,
 #bluetooth:hover,
 #network:hover {
@@ -288,4 +292,32 @@ slider {
     background-image: none;
     border: none;
     box-shadow: none;
+}
+
+/* ── Notificaciones (swaync) ── */
+#custom-swaync {
+    color: @lavender;
+}
+
+#custom-swaync.dnd-none,
+#custom-swaync.dnd-notification {
+    color: @overlay1;
+}
+
+/* Hay notificaciones sin leer: se resalta. */
+#custom-swaync.notification {
+    color: @yellow;
+    background: alpha(@yellow, 0.15);
+}
+
+/* ── Inhibidor de inactividad ── */
+/* Apagado = discreto; activado = rojo, porque significa que la pantalla
+   NO se va a bloquear sola y conviene que se note. */
+#idle_inhibitor {
+    color: @overlay1;
+}
+
+#idle_inhibitor.activated {
+    color: @red;
+    background: alpha(@red, 0.15);
 }

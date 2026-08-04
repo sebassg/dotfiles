@@ -38,10 +38,14 @@ hl.monitor({
 
 -- Set programs that you use
 local terminal    = "ghostty"
-local fileManager = "dolphin"
-local menu        = "nc -U /run/user/1000/walker/walker.sock"
+local fileManager = "nautilus --new-window"
+-- walker ya corre como --gapplication-service (ver autostart), asi que invocarlo
+-- por nombre reusa esa instancia. Hablar al socket con `nc` era fragil: si la
+-- ruta del socket cambia o el servicio no ha arrancado aun, el bind no hace nada.
+local menu        = "walker"
 local audio       = "~/.config/rofi/scripts/audio.sh"
 local lock        = "~/.local/share/quickshell-lockscreen/lock.sh"
+local wallpaper   = "~/Imágenes/fondos/wallsn.png"
 
 
 -------------------
@@ -50,24 +54,32 @@ local lock        = "~/.local/share/quickshell-lockscreen/lock.sh"
 
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 
--- Autostart necessary processes (like notifications daemons, status bars, etc.)
--- Or execute your favorite apps at launch like this:
---
--- hl.on("hyprland.start", function ()
---   hl.exec_cmd(terminal)
---   hl.exec_cmd("nm-applet")
---   hl.exec_cmd("waybar & hyprpaper & firefox")
--- end)
-
 hl.on("hyprland.start", function ()
     -- Agente de autenticacion polkit. Sin esto, cualquier app grafica que pida
     -- privilegios (montar discos, pkexec, paneles de sistema) falla en silencio.
-    hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
+    -- hyprpolkitagent es el oficial del proyecto (Qt6), integra con el tema qt6ct.
+    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+
     hl.exec_cmd("walker --gapplication-service")
     hl.exec_cmd("waybar")
-    hl.exec_cmd("hyprpaper")
-    hl.exec_cmd("elephant")
     hl.exec_cmd("swayosd-server")
+
+    -- Fondo de pantalla. awww permite cambiarlo en caliente y con transicion,
+    -- a diferencia de hyprpaper que exige recargar el daemon.
+    hl.exec_cmd("awww-daemon")
+    hl.exec_cmd("sleep 0.5 && awww img " .. wallpaper .. " --transition-type grow --transition-fps 180")
+
+    -- Historial del portapapeles: sin este watcher, cliphist nunca almacena nada.
+    hl.exec_cmd("wl-paste --type text  --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    -- Conserva el contenido copiado aunque se cierre la app de origen.
+    hl.exec_cmd("wl-clip-persist --clipboard regular")
+
+    -- Apagado de pantalla y bloqueo por inactividad (ver hypridle.conf).
+    hl.exec_cmd("hypridle")
+
+    -- NOTA: `elephant` NO va aqui. Ya lo levanta elephant.service (systemd user);
+    -- lanzarlo tambien desde aqui dejaba dos procesos corriendo a la vez.
 end)
 
 
@@ -82,12 +94,28 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
 hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
+-- Qt nativo en Wayland, con xcb solo como respaldo para apps que no lo soporten.
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+-- Sin esto Qt dibuja su propia barra de titulo ademas del borde de Hyprland.
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+
+-- Electron (VSCode, Slack, Discord, Obsidian...) en Wayland nativo. Sin esta
+-- variable caen a XWayland: texto borroso en pantallas HiDPI y peor input.
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
 -- NVIDIA fixes (Hyprland wiki: https://wiki.hypr.land/Nvidia/)
 hl.env("LIBVA_DRIVER_NAME", "nvidia")
 hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
 hl.env("GBM_BACKEND", "nvidia-drm")
 hl.env("NVD_BACKEND", "direct")
+
+-- Estas dos venian de ~/.config/uwsm/default, que NO se aplica nunca: la sesion
+-- arranca por start-hyprland desde SDDM, no por uwsm, asi que ese fichero era
+-- letra muerta (EDITOR y TERMINAL llegaban vacios a la sesion).
+hl.env("EDITOR", "nvim")
+-- xdg-terminal-exec respeta ~/.config/xdg-terminals.list, que apuntaba a
+-- Alacritty; ya corregido a ghostty.
+hl.env("TERMINAL", "xdg-terminal-exec")
 
 
 -----------------------
@@ -202,23 +230,6 @@ hl.animation({ leaf = "workspacesIn",  enabled = true,  speed = 1.21, bezier = "
 hl.animation({ leaf = "workspacesOut", enabled = true,  speed = 1.94, bezier = "almostLinear", style = "fade" })
 hl.animation({ leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "quick" })
 
--- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
--- "Smart gaps" / "No gaps when only"
--- uncomment all if you wish to use that.
--- hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
--- hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
--- hl.window_rule({
---     name  = "no-gaps-wtv1",
---     match = { float = false, workspace = "w[tv1]" },
---     border_size = 0,
---     rounding    = 0,
--- })
--- hl.window_rule({
---     name  = "no-gaps-f1",
---     match = { float = false, workspace = "f[1]" },
---     border_size = 0,
---     rounding    = 0,
--- })
 hl.window_rule({
     match   = { class = "com.mitchellh.ghostty" },
     opacity = "0.89 override 0.8 override",
@@ -278,25 +289,12 @@ hl.config({
         follow_mouse = 1,
 
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
-
-        touchpad = {
-            natural_scroll = false,
-        },
     },
 })
 
-hl.gesture({
-    fingers = 3,
-    direction = "horizontal",
-    action = "workspace"
-})
-
--- Example per-device config
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
-hl.device({
-    name        = "epic-mouse-v1",
-    sensitivity = -0.5,
-})
+-- NOTA: aqui vivian un bloque `touchpad`, un `hl.gesture` de 3 dedos y un
+-- `hl.device("epic-mouse-v1")`. Los tres eran restos del config de ejemplo:
+-- esta maquina es un desktop sin touchpad, y ese raton no existe.
 
 
 ---------------------
@@ -307,14 +305,23 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
--- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+hl.bind(mainMod .. " + C", hl.dsp.window.close())
+-- Salir de Hyprland. El default del paquete traia
+--   exec_cmd("... || hyprctl dispatch 'hl.dsp.exit()'")
+-- que esta roto dos veces: `hyprshutdown` no existe, y `hyprctl dispatch` espera
+-- un dispatcher clasico, no una expresion Lua. En Lua se llama directamente.
+hl.bind(mainMod .. " + M", hl.dsp.exit())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+
+-- Pantalla completa real vs "maximizado" (respeta gaps y deja la barra visible)
+hl.bind(mainMod .. " + F",         hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
+hl.bind(mainMod .. " + T",         hl.dsp.window.center())
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pin())
 
 -- Toggle keyboard layout (en/es)
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
@@ -325,6 +332,21 @@ hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
+-- Mover la ventana dentro del layout (antes solo se podia arrastrando con raton)
+hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.move({ direction = "left" }))
+hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" }))
+hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
+hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
+
+-- Redimensionar por teclado. `relative` hace que x/y sean un delta en px.
+hl.bind(mainMod .. " + CTRL + left",  hl.dsp.window.resize({ x = -60, y =   0, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + CTRL + right", hl.dsp.window.resize({ x =  60, y =   0, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + CTRL + up",    hl.dsp.window.resize({ x =   0, y = -60, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + CTRL + down",  hl.dsp.window.resize({ x =   0, y =  60, relative = true }), { repeating = true })
+
+-- Volver al workspace anterior (ir y venir entre dos)
+hl.bind(mainMod .. " + TAB", hl.dsp.focus({ workspace = "previous" }))
+
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
@@ -333,9 +355,11 @@ for i = 1, 10 do
     hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
 end
 
--- Example special workspace (scratchpad)
+-- Scratchpad. El "mandar al scratchpad" estaba en SUPER+SHIFT+S; se movio a
+-- SUPER+SHIFT+X para dejar SUPER+SHIFT+S a la captura de region (convencion
+-- casi universal en escritorios Linux).
 hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + SHIFT + X", hl.dsp.window.move({ workspace = "special:magic" }))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -361,13 +385,54 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 
 --------------------------------
 ------------ MY KEY ------------
--------------------------------a-
+--------------------------------
 
-hl.bind(mainMod .. " + A",     hl.dsp.exec_cmd(audio))
-hl.bind(mainMod .. " + L",     hl.dsp.exec_cmd(lock))
-hl.bind(mainMod .. " + U",     hl.dsp.exec_cmd(audio))
+hl.bind(mainMod .. " + A",   hl.dsp.exec_cmd(audio))
+hl.bind(mainMod .. " + L",   hl.dsp.exec_cmd(lock))
 hl.bind(mainMod .. " + F11", hl.dsp.exec_cmd("swayosd-client --output-volume -1"), { repeating = true })
 hl.bind(mainMod .. " + F12", hl.dsp.exec_cmd("swayosd-client --output-volume +1"), { repeating = true })
+
+
+------------------------
+---- CAPTURAS ----------
+------------------------
+-- Tenias grim, slurp, satty y hyprshot instalados y ni un solo bind que los usara.
+
+-- Al portapapeles directo (lo mas usado en el dia a dia)
+hl.bind("Print",                    hl.dsp.exec_cmd("hyprshot -m region --clipboard-only --silent"))
+hl.bind("SHIFT + Print",            hl.dsp.exec_cmd("hyprshot -m output --clipboard-only --silent"))
+hl.bind(mainMod .. " + Print",      hl.dsp.exec_cmd("hyprshot -m window --clipboard-only --silent"))
+
+-- Region -> satty para recortar/anotar antes de compartir
+hl.bind(mainMod .. " + SHIFT + S",  hl.dsp.exec_cmd(
+    "grim -g \"$(slurp -d)\" - | satty --filename - --copy-command wl-copy --early-exit"))
+
+-- Guardar a fichero en ~/Imágenes/capturas
+hl.bind(mainMod .. " + CTRL + Print", hl.dsp.exec_cmd(
+    "mkdir -p ~/Imágenes/capturas && hyprshot -m region -o ~/Imágenes/capturas --silent"))
+
+
+------------------------
+---- PORTAPAPELES ------
+------------------------
+-- SUPER+U estaba duplicando SUPER+A (los dos abrian audio.sh). Ahora es el
+-- historial: cliphist ya estaba instalado pero sin watcher, asi que no guardaba nada.
+hl.bind(mainMod .. " + U", hl.dsp.exec_cmd(
+    "cliphist list | walker --dmenu | cliphist decode | wl-copy"))
+
+
+------------------------
+---- UTILIDADES --------
+------------------------
+-- Selector de color: copia el hex al portapapeles
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a -f hex"))
+
+-- Luz nocturna: alterna 4000K / apagado
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(
+    "pgrep -x hyprsunset >/dev/null && pkill -x hyprsunset || hyprsunset -t 4000"))
+
+-- Centro de notificaciones
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -402,14 +467,6 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Layer rules also return a handle.
--- local overlayLayerRule = hl.layer_rule({
---     name  = "no-anim-overlay",
---     match = { namespace = "^my-overlay$" },
---     no_anim = true,
--- })
--- overlayLayerRule:set_enabled(false)
-
 -- Hyprland-run windowrule
 hl.window_rule({
     name  = "move-hyprland-run",
@@ -417,4 +474,32 @@ hl.window_rule({
 
     move  = "20 monitor_h-120",
     float = true,
+})
+
+-- Dialogos de sistema: son ventanas pequenas de un solo uso, en mosaico estorban.
+hl.window_rule({
+    name  = "float-system-dialogs",
+    match = { class = "^(pavucontrol|org\\.pulseaudio\\.pavucontrol|blueman-manager|nm-connection-editor|nwg-look|qt6ct)$" },
+    float = true,
+    size  = "900 600",
+    center = true,
+})
+
+-- Picture-in-Picture: flotante, anclado encima y fuera del layout.
+hl.window_rule({
+    name  = "pip",
+    match = { title = "^(Picture-in-Picture|Picture in picture)$" },
+    float = true,
+    pin   = true,
+    size  = "640 360",
+    move  = "monitor_w-660 monitor_h-400",
+})
+
+-- Selectores de archivo de los portales XDG.
+hl.window_rule({
+    name  = "float-file-dialogs",
+    match = { title = "^(Open File|Save File|Open Folder|Abrir archivo|Guardar archivo|.*Selecci.n de archivos.*)$" },
+    float = true,
+    size  = "1000 650",
+    center = true,
 })
