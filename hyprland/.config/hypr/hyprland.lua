@@ -26,6 +26,9 @@ hl.monitor({
     mode     = "2560x1440@180",
     position = "0x0",
     scale    = 1,
+    -- 2 = VRR solo en fullscreen. Poner 1 para VRR siempre (puede parpadear
+    -- en escritorio con contenido de framerate variable en algunos paneles).
+    vrr      = 2,
 })
 
 
@@ -57,6 +60,9 @@ local lock        = "~/.local/share/quickshell-lockscreen/lock.sh"
 -- end)
 
 hl.on("hyprland.start", function ()
+    -- Agente de autenticacion polkit. Sin esto, cualquier app grafica que pida
+    -- privilegios (montar discos, pkexec, paneles de sistema) falla en silencio.
+    hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
     hl.exec_cmd("walker --gapplication-service")
     hl.exec_cmd("waybar")
     hl.exec_cmd("hyprpaper")
@@ -73,6 +79,15 @@ end)
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
+hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
+
+-- NVIDIA fixes (Hyprland wiki: https://wiki.hypr.land/Nvidia/)
+hl.env("LIBVA_DRIVER_NAME", "nvidia")
+hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+hl.env("GBM_BACKEND", "nvidia-drm")
+hl.env("NVD_BACKEND", "direct")
 
 
 -----------------------
@@ -107,8 +122,8 @@ hl.config({
         border_size = 2,
 
         col = {
-            active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
-            inactive_border = "rgba(595959aa)",
+            active_border   = { colors = {"rgba(7aa2f7ee)", "rgba(bb9af7ee)"}, angle = 45 },
+            inactive_border = "rgba(414868aa)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -125,22 +140,31 @@ hl.config({
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
-        active_opacity   = 0.99,
-        inactive_opacity = 0.99,
+        -- 1.0 es obligatorio para rendimiento: cualquier valor < 1 marca TODAS
+        -- las ventanas como no-opacas y Hyprland pierde la optimizacion de
+        -- region opaca (no puede saltarse el render de lo que hay detras).
+        -- La transparencia por app se hace con window_rule (ver ghostty abajo).
+        active_opacity   = 1.0,
+        inactive_opacity = 1.0,
 
         shadow = {
             enabled      = true,
             range        = 4,
             render_power = 3,
-            color        = 0xee1a1a1a,
+            color        = 0xee16161e,
         },
 
         blur = {
             enabled   = true,
-            size      = 10,
-            passes    = 2,
+            size      = 6,
+            passes    = 1,
             vibrancy  = 0.1696,
-            ignore_opacity   = true,
+            -- false = solo difumina donde la superficie es realmente translucida.
+            -- Con true se difuminaba tambien detras de lo opaco (trabajo tirado).
+            ignore_opacity    = false,
+            -- Default de Hyprland es true, pero al no declararlo aqui caia en
+            -- false: el blur se recalculaba entero cada frame sin cachear.
+            new_optimizations = true,
         },
     },
 
@@ -230,6 +254,11 @@ hl.config({
         force_default_wallpaper    = 0,
         disable_hyprland_logo      = true,
         disable_splash_rendering   = true,
+    },
+
+    -- NVIDIA: default de Hyprland es true, caia en false al no declararlo.
+    opengl = {
+        nvidia_anti_flicker = true,
     },
 })
 
