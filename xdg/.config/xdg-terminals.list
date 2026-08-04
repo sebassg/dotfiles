@@ -1,0 +1,10 @@
+# Terminal emulator preference order for xdg-terminal-exec
+# The first found and valid terminal will be used
+#
+# Estaba en Alacritty, pero el terminal que usas a diario es ghostty: cualquier
+# app que siguiera la spec (incluido TERMINAL=xdg-terminal-exec) abria el
+# equivocado. El resto quedan como respaldo por orden de preferencia.
+com.mitchellh.ghostty.desktop
+Alacritty.desktop
+kitty.desktop
+foot.desktop
