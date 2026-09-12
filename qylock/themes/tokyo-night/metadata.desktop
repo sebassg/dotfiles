@@ -1,0 +1,8 @@
+[SddmGreeterTheme]
+Name=tokyo-night
+Description=Tokyo Night (Night) — a juego con waybar, swaync y Hyprland
+Author=sebastian
+Type=sddm-theme
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6

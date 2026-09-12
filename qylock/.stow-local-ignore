@@ -1,0 +1,4 @@
+# themes/ no va al home: qylock busca sus temas en ~/qylock/themes/, asi que
+# tokyo-night se enlaza ahi a mano (ver README de este paquete). Sin esta regla
+# stow crearia un ~/themes suelto.
+^/themes
