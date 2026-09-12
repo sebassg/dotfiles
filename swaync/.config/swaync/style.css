@@ -172,3 +172,65 @@
 .control-center .notification-row:only-child .summary {
     color: @overlay1;
 }
+
+/* ── Barra de desplazamiento ──
+ * Faltaba por completo, asi que el panel heredaba el scrollbar crudo de GTK4:
+ * ancho, con canal gris visible y desentonando con el resto del panel.
+ * GTK4 lo estructura como scrollbar > trough > slider. */
+
+scrollbar {
+    background: transparent;
+    border: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* El canal (fondo del riel): invisible, solo se ve el pulgar. */
+scrollbar trough {
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    min-width: 8px;
+}
+
+scrollbar slider {
+    background: @surface1;
+    border-radius: 10px;
+    min-width: 6px;
+    min-height: 36px;
+    /* Borde transparente + background-clip deja aire a los lados sin
+     * reducir el area sensible al raton. */
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    transition: background 0.15s ease;
+}
+
+scrollbar slider:hover  { background: @overlay1; }
+scrollbar slider:active { background: @blue; }
+
+/* Scrollbar en modo superpuesto: que no reserve ancho ni empuje el contenido. */
+scrollbar.overlay-indicator:not(.dragging):not(.hovering) {
+    opacity: 0.5;
+}
+
+/* GTK4 dibuja degradados grises en los bordes al llegar al tope del scroll
+ * (undershoot) y al rebotar (overshoot). Es lo que mas cantaba sobre el
+ * fondo oscuro del panel. */
+scrolledwindow undershoot.top,
+scrolledwindow undershoot.bottom,
+scrolledwindow undershoot.left,
+scrolledwindow undershoot.right,
+scrolledwindow overshoot.top,
+scrolledwindow overshoot.bottom,
+scrolledwindow overshoot.left,
+scrolledwindow overshoot.right {
+    background: none;
+    box-shadow: none;
+    border: none;
+}
+
+/* El viewport no debe pintar fondo propio sobre el del panel. */
+scrolledwindow,
+scrolledwindow viewport {
+    background: transparent;
+}
