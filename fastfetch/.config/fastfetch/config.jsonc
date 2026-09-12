@@ -1,5 +1,24 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+
+  // Misma mascara de Majora que el dashboard de nvim, en medios bloques.
+  // Regenerar con:
+  //   python3 tools/img2ansi.py ~/.config/nvim/assets/majora.png \
+  //     --width 40 --colors 48 --bg-tolerance 60 --out majora.txt
+  // "file-raw" es obligatorio: el fichero trae escapes ANSI y "file" los
+  // rompe al sustituir codigos de color. Como fastfetch no puede medir un
+  // logo con escapes, width/height van a mano (los imprime el generador).
+  "logo": {
+    "type": "file-raw",
+    "source": "~/.config/fastfetch/majora.txt",
+    "width": 40,
+    "height": 18,
+    "padding": {
+      "top": 1,
+      "right": 3
+    }
+  },
+
   "modules": [
     "break",
     {
