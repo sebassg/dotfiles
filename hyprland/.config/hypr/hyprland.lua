@@ -56,6 +56,17 @@ local wallpaper   = "~/Imágenes/fondos/wallsn.png"
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 
 hl.on("hyprland.start", function ()
+    -- LO PRIMERO: volcar el entorno grafico a systemd/dbus y levantar el target
+    -- de sesion. Sin esto, graphical-session.target nunca se activa y los
+    -- servicios de usuario (elephant, polkit, swaync) arrancan sin
+    -- WAYLAND_DISPLAY: elephant lanza las apps como hijas suyas y mueren con
+    -- "Failed to open display".
+    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE "
+        .. "XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP && "
+        .. "dbus-update-activation-environment --systemd WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE "
+        .. "XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP && "
+        .. "systemctl --user start hyprland-session.target")
+
     hl.exec_cmd("walker --gapplication-service")
     hl.exec_cmd("waybar")
     hl.exec_cmd("swayosd-server")
@@ -76,8 +87,8 @@ hl.on("hyprland.start", function ()
 
     -- NOTA: aqui NO van ni `elephant` ni el agente polkit ni `swaync`. Los tres
     -- los gestiona systemd como servicios de usuario enganchados a
-    -- graphical-session.target, asi que arrancan solos con la sesion. Lanzarlos
-    -- tambien desde aqui es lo que dejaba dos `elephant` corriendo a la vez.
+    -- graphical-session.target, que arranca con hyprland-session.target (arriba).
+    -- Lanzarlos tambien desde aqui es lo que dejaba dos `elephant` a la vez.
 end)
 
 
@@ -208,13 +219,23 @@ hl.curve("almostLinear",   { type = "bezier", points = { {0.5, 0.5},   {0.75, 1}
 hl.curve("quick",          { type = "bezier", points = { {0.15, 0},    {0.1, 1}     } })
 
 -- Default springs
-hl.curve("easy",           { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 })
+-- OJO al actualizar: hyprutils 0.14 (Hyprland 0.56) cambio el solver de springs
+-- y upstream retuneo esta curva de stiffness 71.2633 / dampening 15.8273644 a
+-- lo de abajo. Con las constantes viejas el muelle sale ~1.8x mas lento y blando,
+-- que es lo que hacia que las ventanas se abrieran despacio tras la actualizacion.
+hl.curve("easy",           { type = "spring", mass = 1, stiffness = 238.1191, dampening = 24.21279333 })
 
 hl.animation({ leaf = "global",        enabled = true,  speed = 10,   bezier = "default" })
 hl.animation({ leaf = "border",        enabled = true,  speed = 5.39, bezier = "easeOutQuint" })
+-- Con spring, `speed` se ignora (el solver solo mira mass/stiffness/dampening);
+-- se deja el valor de upstream por consistencia con el config por defecto.
 hl.animation({ leaf = "windows",       enabled = true,  speed = 4.79, spring = "easy" })
 hl.animation({ leaf = "windowsIn",     enabled = true,  speed = 4.1,  spring = "easy",         style = "popin 87%" })
 hl.animation({ leaf = "windowsOut",    enabled = true,  speed = 1.49, bezier = "linear",       style = "popin 87%" })
+-- Resize/move interactivo (arrastrar borde, CTRL+flechas). Sin esto heredaba
+-- el spring de "windows", que no responde bien a actualizaciones continuas.
+-- Aqui `speed` SI cuenta, porque es bezier: esta en decisegundos, 2.5 = 250ms.
+hl.animation({ leaf = "windowsMove",   enabled = true,  speed = 2.5,  bezier = "quick" })
 hl.animation({ leaf = "fadeIn",        enabled = true,  speed = 1.73, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeOut",       enabled = true,  speed = 1.46, bezier = "almostLinear" })
 hl.animation({ leaf = "fade",          enabled = true,  speed = 3.03, bezier = "quick" })
@@ -230,7 +251,7 @@ hl.animation({ leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "
 
 hl.window_rule({
     match   = { class = "com.mitchellh.ghostty" },
-    opacity = "0.89 override 0.8 override",
+    opacity = "0.93 override 0.83 override",
 })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
@@ -287,6 +308,15 @@ hl.config({
         follow_mouse = 1,
 
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
+    },
+
+    cursor = {
+        -- Sin esto, cada cambio de foco (SUPER + flechas, etc.) teletransporta
+        -- el cursor al centro de la ventana enfocada.
+        no_warps = true,
+
+        -- Oculta el cursor tras 1s sin movimiento; reaparece solo al mover el raton.
+        inactive_timeout = 1,
     },
 })
 
