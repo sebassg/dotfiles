@@ -15,3 +15,7 @@ Thumbs.db
 *.bak
 *.bak-*
 *.bak.*
+
+# Plugins de tmux: TPM los clona dentro de ~/.config/tmux/plugins, que es
+# este mismo paquete stow. Son repos ajenos; install.sh los reinstala.
+tmux/.config/tmux/plugins/
