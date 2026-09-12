@@ -1,7 +1,12 @@
 # Font
 font-family = "JetBrainsMono Nerd Font"
 font-style = Regular
-font-size = 9
+font-size = 11
+
+# Colors: coincide con el tema GTK del sistema (Tokyonight-Dark, #1a1b26)
+theme = TokyoNight Night
+# Texto: mismo color que theme_text_color del GTK Tokyonight-Dark
+foreground = #e9e9ed
 
 # Window
 window-theme = ghostty
@@ -14,6 +19,9 @@ gtk-toolbar-style = flat
 # Cursor styling
 cursor-style = "block"
 cursor-style-blink = false
+
+# Rastro del cursor. Comentar esta linea para quitarlo.
+custom-shader = shaders/cursor_smear.glsl
 
 # Cursor styling + SSH session terminfo
 # (all shell integration options must be passed together)
